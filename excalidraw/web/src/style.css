@@ -1,0 +1,82 @@
+/* The page round Excalidraw: the drawings list and the save chip. Calm,
+   and as light or dark as the Mac. */
+:root {
+  color-scheme: light dark;
+  --xl-bg: #fafaf8;
+  --xl-fg: #1f2328;
+  --xl-muted: #5f646b;
+  --xl-line: #e3e3de;
+  --xl-card: #ffffff;
+  --xl-accent: #5b57c7;
+  --xl-warn: #9a5200;
+  --xl-bad: #b42323;
+  --xl-good: #2b8a3e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --xl-bg: #17171a;
+    --xl-fg: #e7e7ea;
+    --xl-muted: #a3a6ad;
+    --xl-line: #2d2d32;
+    --xl-card: #202024;
+    --xl-accent: #a9a6ff;
+    --xl-warn: #f2a65a;
+    --xl-bad: #ff8a8a;
+    --xl-good: #74d68a;
+  }
+}
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--xl-bg);
+  color: var(--xl-fg);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+.xl-editor { position: fixed; inset: 0; }
+.xl-opening { display: grid; place-items: center; height: 100%; color: var(--xl-muted); }
+
+.xl-home { max-width: 720px; margin: 0 auto; padding: 28px 16px 48px; }
+.xl-home h1 { font-size: 22px; margin: 0 0 4px; }
+.xl-home h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--xl-muted); margin: 28px 0 8px; font-weight: 600; }
+.xl-muted { color: var(--xl-muted); margin: 6px 0; }
+.xl-error { color: var(--xl-bad); }
+.xl-home a { color: var(--xl-accent); }
+
+.xl-new { margin-top: 20px; padding: 14px; background: var(--xl-card); border: 1px solid var(--xl-line); border-radius: 10px; }
+.xl-new label { display: block; font-weight: 600; margin-bottom: 8px; }
+.xl-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.xl-row input {
+  flex: 1 1 180px; min-width: 0; padding: 8px 10px; font: inherit; color: inherit;
+  background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 8px;
+}
+.xl-row input:focus { outline: 2px solid var(--xl-accent); outline-offset: 1px; }
+.xl-row button {
+  padding: 8px 16px; font: inherit; font-weight: 600; color: #fff; background: var(--xl-accent);
+  border: 0; border-radius: 8px; cursor: pointer;
+}
+@media (prefers-color-scheme: dark) { .xl-row button { color: #17171a; } }
+.xl-row button:disabled { opacity: 0.45; cursor: default; }
+
+.xl-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--xl-line); border-radius: 10px; overflow: hidden; background: var(--xl-card); }
+.xl-list li + li { border-top: 1px solid var(--xl-line); }
+.xl-list a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 12px; text-decoration: none; color: var(--xl-fg); }
+.xl-list a:hover, .xl-list a:focus-visible { background: color-mix(in srgb, var(--xl-accent) 10%, transparent); outline: none; }
+.xl-title { font-weight: 600; overflow-wrap: anywhere; }
+.xl-meta { color: var(--xl-muted); font-size: 12px; }
+
+/* The chip at the editor's top right: the drawing's name and whether it is saved. */
+.xl-chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: min(44vw, 320px);
+  padding: 4px 10px; font: 12px/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: #3d4046; background: rgba(255, 255, 255, 0.9); border: 1px solid #e0e0e6; border-radius: 999px; cursor: pointer;
+}
+.excalidraw.theme--dark .xl-chip { color: #d6d7dc; background: rgba(35, 35, 41, 0.92); border-color: #3a3a44; }
+.xl-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.xl-word { white-space: nowrap; opacity: 0.8; }
+.xl-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--xl-good); }
+.xl-warn .xl-dot { background: var(--xl-warn); }
+.xl-bad .xl-dot { background: var(--xl-bad); }
+/* Beside a narrow toolbar, only the dot: its title says the rest. */
+@media (max-width: 560px) {
+  .xl-name, .xl-word { display: none; }
+  .xl-chip { padding: 9px; }
+}

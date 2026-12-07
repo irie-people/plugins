@@ -1,0 +1,34 @@
+# Irie's plugin for excalidraw-local. With Irie People's plugin library
+# cloned to ~/.local/share/irie-plugins and this folder built (./build.sh),
+# copy this file to ~/.config/irie/plugins/excalidraw.toml, then turn the
+# plugin on in Settings › Plugins: its helper runs the server, its pane
+# shows the drawings in the right sidebar or on a card beside a session,
+# and `irie ctl open FILE.excalidraw` opens a drawing on that card.
+# Cloned somewhere else, change the paths below to match.
+
+title = "Excalidraw"
+summary = "Excalidraw on this computer: drawings that save to their .excalidraw files, beside your sessions, and agents that draw in them."
+
+[panes.excalidraw]
+title = "Excalidraw"
+address = "http://127.0.0.1:8686/"
+icon = "scribble.variable"
+start = "~/.local/share/irie-plugins/excalidraw/build.sh"
+opens = [".excalidraw"]
+open = "/?file={path}"
+
+[helpers.serve]
+title = "Excalidraw"
+icon = "scribble.variable"
+run = ["~/.local/share/irie-plugins/excalidraw/target/release/excalidraw-local", "serve", "--status", "~/.local/state/excalidraw-local/status.json"]
+dir = "~/.local/share/irie-plugins/excalidraw"
+status = "~/.local/state/excalidraw-local/status.json"
+open = "~/Documents/Excalidraw"
+
+[skills.draw]
+title = "Draw in Excalidraw"
+path = "~/.local/share/irie-plugins/excalidraw/skills/draw"
+
+[words.draw]
+title = "Drawing"
+skill = "draw"
