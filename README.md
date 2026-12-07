@@ -9,6 +9,7 @@ and the skills it gives agents.
 | [Excalidraw](excalidraw/) | Excalidraw on your own computer. Drawings save to their `.excalidraw` files as you draw. They show on a card beside a session or in the right sidebar, and agents draw in them too (`:draw`). |
 | [Kindling](kindling/) | Grants that fit, and each one's deadlines, beside your sessions. It searches Grants.gov and keeps a list of funders for open source and public-interest technology. It tracks each grant from go/no-go to closeout, and agents find and track grants too (`:grants`). |
 | [DuckDuckGo bookmarks](ddg-bookmarks/) | Agents read and add to DuckDuckGo for Mac's bookmarks while it runs, with a backup before every change. `:bookmark` adds links from a task bar. |
+| [Video lessons](video-lessons/) | Videos you text yourself in Messages become lessons. A listener downloads, transcribes and reads each one. Then an Irie session checks its claims, writes a skill and a short report, and proposes steps for your projects. Needs a Mac with Apple silicon. |
 
 ## Plugins that come with Irie
 
@@ -42,7 +43,8 @@ brackets.
 
 2. Build the plugin as its README says. For Excalidraw, that is
    `./build.sh` in its folder; for Kindling, `cargo build --release`.
-   DuckDuckGo bookmarks needs no build.
+   DuckDuckGo bookmarks needs no build, and Video lessons only the
+   programs its README lists.
 3. Copy its manifest, `NAME/NAME.toml`, into `~/.config/irie/plugins/`.
 4. Turn it on in Irie's Settings › Plugins, or with `irie plugins on NAME`.
 

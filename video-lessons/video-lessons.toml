@@ -1,0 +1,23 @@
+# Irie's plugin for video lessons. With Irie People's plugin library cloned
+# to ~/.local/share/irie-plugins, copy this file to
+# ~/.config/irie/plugins/video-lessons.toml, give Irie.app Full Disk Access,
+# then turn the plugin on in Settings › Plugins: its helper runs the listener,
+# which turns the videos you text yourself in Messages into sessions, and its
+# skill goes to agents' sessions. Its settings are in
+# ~/.config/video-lessons/config.json (README.md says which).
+# Cloned somewhere else, change the paths below to match.
+
+title = "Video lessons"
+summary = "Videos you text yourself become a skill and a report in ~/Documents/Video Lessons."
+
+[helpers.listener]
+title = "Video lessons"
+icon = "film"
+run = ["/usr/bin/python3", "-I", "~/.local/share/irie-plugins/video-lessons/skills/video-lessons/scripts/listen.py", "run"]
+dir = "~/.local/share/irie-plugins/video-lessons"
+status = "~/.local/state/video-lessons/status.json"
+open = "~/Documents/Video Lessons/README.md"
+
+[skills.video-lessons]
+title = "Video lessons"
+path = "~/.local/share/irie-plugins/video-lessons/skills/video-lessons"
