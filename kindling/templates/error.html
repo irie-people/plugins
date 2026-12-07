@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ heading }}</h1>
+  {% if detail != "" %}<p class="muted">{{ detail }}</p>{% endif %}
+  <p><a class="button" href="/">Home</a> <a class="button quiet" href="/pipeline">Pipeline</a></p>
+</section>
+{% endblock %}

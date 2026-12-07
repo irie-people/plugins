@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>Find grants</h1>
+  <nav class="subtabs" aria-label="Where to look">
+    <a href="/find" class="on" aria-current="page">Federal (Grants.gov)</a>
+    <a href="/find/funders">Open source and tech</a>
+    <a href="/find/elsewhere">Elsewhere</a>
+  </nav>
+</div>
+
+{% if offline %}<p class="notice">Kindling is running offline, so it can't search Grants.gov.</p>{% endif %}
+{% if profile_empty %}<p class="notice">Searches start from <a href="/profile">your profile</a>: fill it in so who can apply and the categories are set for you.</p>{% endif %}
+
+<form class="panel search" method="get" action="/find">
+  <input type="hidden" name="go" value="1">
+  <div class="row">
+    <label class="grow">Keywords
+      <input type="search" name="q" value="{{ keyword }}" placeholder="youth mentoring, rural broadband, oral history…" autocomplete="off">
+    </label>
+    <label>Who is applying
+      <select name="who">
+        {% for o in who %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <details class="cats"{% if categories_chosen > 0 %} open{% endif %}>
+    <summary>Categories{% if categories_chosen > 0 %} ({{ categories_chosen }} chosen){% else %} (any){% endif %}</summary>
+    <div class="checks">
+      {% for c in categories %}
+      <label class="check"><input type="checkbox" name="cat" value="{{ c.value }}"{% if c.checked %} checked{% endif %}> {{ c.label }}</label>
+      {% endfor %}
+    </div>
+  </details>
+  <div class="row">
+    <label>Agency codes <span class="muted small">(optional: HHS, NSF, NEA…)</span>
+      <input type="text" name="agency" value="{{ agency }}" autocomplete="off">
+    </label>
+    <label>Assistance listing <span class="muted small">(optional: 45.024)</span>
+      <input type="text" name="aln" value="{{ aln }}" inputmode="decimal" autocomplete="off">
+    </label>
+    <label>Order
+      <select name="sort">
+        {% for o in sorts %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="check inline"><input type="checkbox" name="forecasts"{% if forecasts %} checked{% endif %}> Include forecasts</label>
+    <button type="submit">Search</button>
+  </div>
+  {% if !chips.is_empty() %}
+  <p class="chips"><span class="muted small">From your profile:</span>
+    {% for c in chips %}<a class="chip" href="{{ c.href }}">{{ c.label }}</a>{% endfor %}
+  </p>
+  {% endif %}
+</form>
+
+{% if searched %}
+<section class="results">
+  {% if error != "" %}
+  <p class="notice err">{{ error }}</p>
+  {% else %}
+  <div class="results-head">
+    <p>{% if total == 0 %}Nothing open matches. Try fewer words, or fewer categories.{% else %}<strong>{{ shown }}</strong> opportunities{% if saved_name != "" %} for “{{ saved_name }}”{% endif %}{% endif %}</p>
+    {% if total > 0 && saved_id == 0 %}
+    <form class="save" method="post" action="/searches">
+      <input type="hidden" name="query" value="{{ save_query }}">
+      <input type="text" name="name" value="{{ save_name }}" aria-label="Name for this search">
+      <button class="quiet">Save search</button>
+    </form>
+    {% endif %}
+  </div>
+  <ol class="hits">
+    {% for h in hits %}
+    <li class="hit{% if h.new %} fresh{% endif %}{% if h.stale %} stale{% endif %}">
+      <div class="hit-main">
+        <a class="title" href="/find/opportunity/{{ h.id }}">{{ h.title }}</a>
+        <p class="small muted">{{ h.agency }}{% if h.number != "" %} · {{ h.number }}{% endif %}{% if h.alns != "" %} · ALN {{ h.alns }}{% endif %}</p>
+      </div>
+      <div class="hit-side">
+        {% if h.new %}<span class="pill go">New</span>{% endif %}
+        {% if h.stale %}<span class="pill plain" title="Forecast over a year ago and never posted">Old forecast</span>{% else if h.forecast %}<span class="pill plain">Forecast</span>{% endif %}
+        {% if h.close != "" %}<span class="small">Closes {{ h.close }}</span> <span class="pill {{ h.tone }}">{{ h.when }}</span>{% else %}<span class="small muted">No closing date</span>{% endif %}
+        {% if h.tracked > 0 %}
+        <a class="button quiet small" href="/grants/{{ h.tracked }}">In pipeline</a>
+        {% else %}
+        <form method="post" action="/find/track">
+          <input type="hidden" name="id" value="{{ h.id }}">
+          <input type="hidden" name="title" value="{{ h.title }}">
+          <input type="hidden" name="agency" value="{{ h.agency }}">
+          <input type="hidden" name="number" value="{{ h.number }}">
+          <input type="hidden" name="close" value="{{ h.close_iso }}">
+          <button class="small">Track</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="pager">
+    {% if prev_href != "" %}<a class="button quiet" href="{{ prev_href }}">← Earlier</a>{% endif %}
+    {% if next_href != "" %}<a class="button quiet" href="{{ next_href }}">More →</a>{% endif %}
+  </p>
+  {% endif %}
+</section>
+{% else %}
+<section class="panel muted-panel">
+  <p>Grants.gov lists every federal grant, from every agency. A search there covers what is posted now and, with forecasts, what agencies expect to post.</p>
+  <p class="small muted">Searches run on Grants.gov's public search. Nothing about you is sent but the words and filters you search with.</p>
+</section>
+{% endif %}
+{% endblock %}

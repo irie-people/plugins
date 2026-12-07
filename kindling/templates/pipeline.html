@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head row-between">
+  <h1>Pipeline</h1>
+  <p><a class="button" href="/grants/new">Add a grant by hand</a> <a class="button quiet" href="/export.csv">CSV</a></p>
+</div>
+
+{% if empty %}
+<section class="panel">
+  <p>Nothing in the pipeline yet. <a href="/find">Find grants</a> and track the ones that might fit, or <a href="/grants/new">add one by hand</a>: a foundation, a local fund, a sponsor you were told about.</p>
+</section>
+{% endif %}
+
+<div class="board">
+  {% for col in columns %}
+  <section class="column" id="{{ col.key }}">
+    <h2>{{ col.title }} <span class="count">{{ col.cards.len() }}</span></h2>
+    {% if col.cards.is_empty() %}<p class="small muted empty">None</p>{% endif %}
+    {% for c in col.cards %}
+    <a class="card" href="/grants/{{ c.id }}">
+      <span class="card-title">{{ c.title }}</span>
+      {% if c.funder != "" && c.funder != c.title %}<span class="small muted">{{ c.funder }}</span>{% endif %}
+      <span class="card-meta">
+        {% if c.amount != "" %}<span class="small">{{ c.amount }}</span>{% endif %}
+        {% if c.verdict != "" %}<span class="pill {{ c.verdict_tone }}">{{ c.verdict }}</span>{% endif %}
+        {% if c.progress != "" %}<span class="small muted" title="Steps done in this stage">✓ {{ c.progress }}</span>{% endif %}
+      </span>
+      {% if c.next_date != "" %}<span class="card-due"><span class="pill {{ c.next_tone }}">{{ c.next_when }}</span> <span class="small">{{ c.next_name }} · {{ c.next_date }}</span></span>{% endif %}
+    </a>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+
+{% if !archive.is_empty() %}
+<section class="panel archive">
+  <h2>Finished</h2>
+  {% for col in archive %}
+  <details>
+    <summary>{{ col.title }} ({{ col.cards.len() }})</summary>
+    <ul class="plain-list">
+      {% for c in col.cards %}<li><a href="/grants/{{ c.id }}">{{ c.title }}</a>{% if c.amount != "" %} · <span class="small">{{ c.amount }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

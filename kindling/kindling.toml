@@ -1,0 +1,49 @@
+# Kindling as a plugin of Irie's: copy this file into Irie's plugins folder,
+# ~/.config/irie/plugins/kindling.toml, then turn it on in Settings › Plugins
+# or the Plugins menu (`irie plugins on kindling`). A manifest is data: Irie
+# runs nothing from it until you turn it on, since its helper runs Kindling
+# and its skill and tools go to agents' sessions. Paths assume Irie People's
+# plugin library cloned to ~/.local/share/irie-plugins and a release build
+# (`cargo build --release`); cloned somewhere else, change them to match.
+title = "Kindling"
+summary = "Grants that fit, and each one's deadlines, beside your sessions; agents can find and track them too."
+
+# The Grants tab in the right sidebar: Kindling's own pages. The helper below
+# runs Kindling; while nothing answers, the pane shows `start`, which builds
+# the program the helper runs, and the helper starts it within 30 s.
+[panes.grants]
+title = "Grants"
+address = "http://127.0.0.1:8585/"
+icon = "flame"
+start = "cd ~/.local/share/irie-plugins/kindling && ~/.cargo/bin/cargo build --release"
+
+# Irie keeps Kindling's server running while the plugin is on, and the
+# Helpers tab shows what its status file says: the deadlines of the next 30
+# days, late ones first, and saved searches with new matches.
+[helpers.serve]
+title = "Kindling"
+icon = "flame"
+run = ["~/.local/share/irie-plugins/kindling/target/release/kindling", "--status", "~/.local/state/kindling/status.json"]
+dir = "~/.local/share/irie-plugins/kindling"
+status = "~/.local/state/kindling/status.json"
+
+# How an agent works with grants: the lifecycle, the tools, and the lines
+# funders draw on AI. Sessions run it as /irie:grants.
+[skills.grants]
+title = "Grants skill"
+path = "~/.local/share/irie-plugins/kindling/skills/grants"
+
+# Kindling's tools for agents, an MCP server on the same database:
+# mcp__kindling__search, pipeline, deadlines, track and the rest.
+[tools.kindling]
+title = "Kindling's tools"
+run = ["~/.local/share/irie-plugins/kindling/target/release/kindling", "mcp"]
+
+# :grants in any task bar starts a session on /irie:grants: alone, it opens
+# one that says where things stand (the Plugins menu's Start Grant work…);
+# with a task, as in :grants find arts funding closing this winter, it hands
+# the skill the task. Its sessions run in a scratch folder of Irie's, or
+# where a task's @folder says.
+[words.grants]
+title = "Grant work"
+skill = "grants"

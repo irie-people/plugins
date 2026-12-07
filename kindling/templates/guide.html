@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>The life of a grant</h1>
+  <p class="muted">From the first look to the last report. Each grant in your pipeline starts with these checklists, public money's or private money's, and you can add your own steps.</p>
+</div>
+
+<nav class="panel toc" aria-label="Stages">
+  <ol>
+    {% for s in stages %}<li><a href="#{{ s.key }}">{{ s.title }}</a></li>{% endfor %}
+    <li><a href="#public-private">Public money and private money</a></li>
+    <li><a href="#ai">Writing with AI</a></li>
+  </ol>
+</nav>
+
+{% for s in stages %}
+<section class="panel guide-stage" id="{{ s.key }}">
+  <h2>{{ s.title }}</h2>
+  <p>{{ s.what }}</p>
+  {% if !s.tips.is_empty() %}<ul class="tips-list">{% for t in s.tips %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+  {% if !s.public_tasks.is_empty() || !s.private_tasks.is_empty() %}
+  <div class="grid two compact">
+    <div>
+      <h3>Federal or state</h3>
+      {% if s.public_tasks.is_empty() %}<p class="small muted">Nothing particular.</p>{% endif %}
+      <ul class="plain-list">{% for t in s.public_tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h3>Foundation or corporate</h3>
+      {% if s.private_tasks.is_empty() %}<p class="small muted">Nothing particular.</p>{% endif %}
+      <ul class="plain-list">{% for t in s.private_tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+
+{% include "guide_more.html" %}
+{% endblock %}

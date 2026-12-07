@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumbs"><a href="/pipeline">← Pipeline</a></p>
+<div class="head">
+  <h1>Add a grant by hand</h1>
+  <p class="muted">For a foundation, a corporate program, a local fund, or anything no search covers.</p>
+</div>
+<form class="panel narrow fields" method="post" action="/grants">
+  <label>Name of the grant or program <input type="text" name="title" required autofocus></label>
+  <label>Funder <input type="text" name="funder" placeholder="The foundation, company or agency"></label>
+  <label>Kind
+    <select name="kind">
+      {% for k in kinds %}<option value="{{ k.value }}"{% if k.selected %} selected{% endif %}>{{ k.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Web page <input type="url" name="url" placeholder="https://"></label>
+  <label>We'd ask for <input type="text" name="ask" inputmode="decimal" placeholder="$25,000"></label>
+  <div class="row">
+    <label>Next deadline <input type="date" name="due"></label>
+    <label>It's for
+      <select name="due_kind">
+        <option value="application">The application</option>
+        <option value="loi">A letter of inquiry</option>
+      </select>
+    </label>
+  </div>
+  <label>Number <span class="muted small">(if the funder gives one)</span> <input type="text" name="number"></label>
+  <label>Notes <textarea name="notes" rows="4" placeholder="Where you heard of it, who to talk to…"></textarea></label>
+  <button>Add to pipeline</button>
+</form>
+{% endblock %}

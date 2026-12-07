@@ -1,0 +1,20 @@
+# Sources
+
+Public sources that shaped Kindling's code and words, with the date each was used.
+
+| Date | Source | Used for |
+|---|---|---|
+| 2026-11-15 | Grants.gov REST API, `POST https://api.grants.gov/v1/api/search2` (live replies) | The search request (`keyword`, `eligibilities`, `fundingCategories`, `agencies`, `oppStatuses`, `rows`, `startRecordNum`, `sortBy`) and reply (`hitCount`, `oppHits[]` with `id`, `number`, `title`, `agency`, `agencyCode`, `openDate`, `closeDate`, `oppStatus`, `cfdaList`; the facet lists). `sortBy` takes `openDate\|desc` and `closeDate\|asc`. `closeDate` is empty, or `01/01/2099`, when there is no fixed deadline. |
+| 2026-11-15 | Grants.gov REST API, `POST https://api.grants.gov/v1/api/fetchOpportunity` (live replies for a posted synopsis and a forecast) | `synopsis` and `forecast` fields: `synopsisDesc`/`forecastDesc`, `responseDate`, `postingDate`, `awardCeiling`, `awardFloor` ("1" as a placeholder), `estimatedFunding`, `numberOfAwards`, `costSharing`, `applicantTypes`, `applicantEligibilityDesc`, `fundingInstruments`, `fundingActivityCategories`, the contact fields, `estApplicationResponseDate`, `estSynopsisPostingDate`; top-level `cfdas`, `agencyDetails`, `opportunityPkgs`, `docType`, `ost` |
+| 2026-11-15 | The eligibility facet of a live search2 reply | The eligibility codes in `model::OrgType` (00 to 25, and 99), checked against Grants.gov's own labels |
+| 2026-11-15 | The funding-category facet of a live search2 reply | `model::CATEGORIES`, including RT (Recreation and Tourism) |
+| 2026-11-15 | Each funder's own page, as linked in `data/funders.json` | The funders list: who may apply, amounts, cadence, status and deadlines, each dated |
+| 2026-11-15 | eCFR, 2 CFR 200.344 (closeout) and 200.414(f) (the 15% de minimis rate), https://www.ecfr.gov/current/title-2/subtitle-A/chapter-II/part-200 | The federal closeout date (120 days after the period of performance) and the indirect-cost checklist line |
+| 2026-11-15 | RFC 5545, Internet Calendaring and Scheduling (iCalendar), https://www.rfc-editor.org/rfc/rfc5545 | The calendar feed: all-day events, escaping, line folding, alarms |
+| 2026-11-15 | A live search2 request with `cfda` (the federal research notes found `aln` ignored) | `grantsgov::Query::aln`, sent as `cfda` |
+| 2026-11-15 | NLnet's generative AI policy v2.0, https://nlnet.nl/foundation/policies/generativeAI/2.0/ | The NLnet entries' notes and the guide's AI section |
+| 2026-11-15 | NIH NOT-OD-25-132, https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-132.html; NEH's AI policy, https://www.neh.gov/sites/default/files/2025-01/NEH.AI_.Policy-10.23.24.pdf; NSF's notice, https://www.nsf.gov/news/notice-to-the-research-community-on-ai; Candid's 2024 survey, https://candid.org/blogs/funders-insights-on-ai-generated-grant-application-proposals/ | The guide's "Writing with AI" |
+| 2026-11-15 | NSF PAPPG 24-1 ch. IV (returns without review); Grants.gov's error messages, https://www.grants.gov/applicants/encountering-error-messages | The two mechanical checks in the federal writing checklist |
+| 2026-11-15 | Candid, https://candid.org/pricing; Grantmakers.io, https://www.grantmakers.io/ | The Elsewhere page |
+| 2026-11-21 | Model Context Protocol, revision 2025-11-25, https://modelcontextprotocol.io/specification/2025-11-25/: Transports (stdio), Lifecycle, Tools, the base protocol, and its `schema.ts` | `kindling mcp`: JSON-RPC 2.0, one message a line on stdin and stdout, logs on stderr; `initialize` and its version negotiation; `ping`; `tools/list` and `tools/call` with `inputSchema`, `annotations`, `structuredContent` and `isError`; the error codes, and an error's `id` left out when the request's can't be read |
+| 2026-11-21 | SQLite, Transactions, https://www.sqlite.org/lang_transaction.html | Migrations under `BEGIN IMMEDIATE`, since a deferred transaction that turns into a write fails with SQLITE_BUSY when another connection wrote first: the server and agents' `kindling mcp` share the file |

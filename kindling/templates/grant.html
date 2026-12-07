@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumbs"><a href="/pipeline">← Pipeline</a></p>
+<div class="head">
+  <p class="eyebrow">{{ kind }}{% if g.funder != "" && g.funder != g.title %} · {{ g.funder }}{% endif %}{% if g.number != "" %} · {{ g.number }}{% endif %}</p>
+  <h1>{{ g.title }}</h1>
+  <p>
+    <span class="pill stage">{{ stage }}</span>
+    {% if verdict != "" %}<a class="pill {{ verdict_tone }}" href="#score">{{ verdict }}</a>{% endif %}
+    {% if range != "" %}<span class="small muted">Awards {{ range }}</span>{% endif %}
+    {% if g.url != "" %}<a class="small" href="{{ g.url }}" rel="noreferrer" target="_blank">{{ source_label }} ↗</a>{% endif %}
+  </p>
+</div>
+
+<ol class="stepper" aria-label="Stages">
+  {% for s in steps %}<li class="{% if s.current %}now{% else if s.past %}past{% endif %}">{{ s.title }}</li>{% endfor %}
+</ol>
+
+<div class="grid side">
+  <div>
+    <section class="panel" id="tasks">
+      <div class="row-between">
+        <h2>{{ stage }}</h2>
+        <form class="stage-move" method="post" action="/grants/{{ g.id }}/stage">
+          {% if next_key != "" %}<button name="stage" value="{{ next_key }}">Move to {{ next_title }} →</button>{% endif %}
+        </form>
+      </div>
+      <p class="muted">{{ guide_what }}</p>
+      {% if !tasks_now.is_empty() %}
+      <ul class="tasks">
+        {% for t in tasks_now %}
+        <li>
+          <form method="post" action="/tasks/{{ t.id }}/toggle" class="toggle">
+            <button class="tick{% if t.done %} done{% endif %}" aria-pressed="{% if t.done %}true{% else %}false{% endif %}" title="{% if t.done %}Done: click to undo{% else %}Mark done{% endif %}"><span aria-hidden="true">✓</span></button>
+          </form>
+          <span class="task-text{% if t.done %} done{% endif %}">{{ t.text }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="small muted">{{ tasks_now_done }} of {{ tasks_now.len() }} done.</p>
+      {% endif %}
+      <form class="add-task" method="post" action="/grants/{{ g.id }}/tasks">
+        <input type="hidden" name="stage" value="{{ g.stage.key() }}">
+        <input type="text" name="text" placeholder="Add a step of your own" aria-label="A step of your own">
+        <button class="quiet">Add</button>
+      </form>
+      {% if !guide_tips.is_empty() %}
+      <details class="tips">
+        <summary>Tips for this stage</summary>
+        <ul>{% for t in guide_tips %}<li>{{ t }}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+      {% for group in other_tasks %}
+      <details class="other-tasks">
+        <summary>{{ group.title }} · {{ group.done }} of {{ group.tasks.len() }} done</summary>
+        <ul class="tasks">
+          {% for t in group.tasks %}
+          <li>
+            <form method="post" action="/tasks/{{ t.id }}/toggle" class="toggle">
+              <button class="tick{% if t.done %} done{% endif %}" aria-pressed="{% if t.done %}true{% else %}false{% endif %}"><span aria-hidden="true">✓</span></button>
+            </form>
+            <span class="task-text{% if t.done %} done{% endif %}">{{ t.text }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+      <form class="stage-pick" method="post" action="/grants/{{ g.id }}/stage">
+        <label>Move to any stage
+          <select name="stage" data-autosubmit>
+            {% for o in stages %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <button class="quiet">Move</button>
+      </form>
+    </section>
+
+    <section class="panel" id="score">
+      <h2>Go / no-go scorecard</h2>
+      <p class="note {{ verdict_tone }}">{% if verdict != "" %}<strong>{{ verdict }}.</strong> {% endif %}{{ advice }}</p>
+      <form method="post" action="/grants/{{ g.id }}/score" class="scorecard">
+        {% for c in criteria %}
+        <fieldset>
+          <legend>{{ c.question }}</legend>
+          <p class="small muted">{{ c.help }}</p>
+          <div class="answers">
+            {% for a in c.answers %}
+            <label for="{{ a.id }}" class="answer"><input type="radio" id="{{ a.id }}" name="{{ c.key }}" value="{{ a.value }}"{% if a.checked %} checked{% endif %}> {{ a.label }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endfor %}
+        <button>Save the score</button>
+      </form>
+    </section>
+
+    <section class="panel" id="notes">
+      <h2>Notes</h2>
+      <form method="post" action="/grants/{{ g.id }}/notes">
+        <textarea name="notes" rows="8" placeholder="What the program officer said, the angle you'll take, who's writing which part…">{{ g.notes }}</textarea>
+        <button class="quiet">Save notes</button>
+      </form>
+    </section>
+  </div>
+
+  <aside>
+    <section class="panel" id="dates">
+      <h2>Dates</h2>
+      {% if deadlines.is_empty() %}<p class="muted small">No dates yet. Add the deadline, and later each report's due date.</p>{% endif %}
+      <ul class="deadlines">
+        {% for d in deadlines %}
+        <li class="{% if d.done %}done{% endif %}">
+          <form method="post" action="/deadlines/{{ d.id }}/toggle" class="toggle">
+            <button class="tick{% if d.done %} done{% endif %}" aria-pressed="{% if d.done %}true{% else %}false{% endif %}" title="{% if d.done %}Done: click to undo{% else %}Mark done{% endif %}"><span aria-hidden="true">✓</span></button>
+          </form>
+          <span class="deadline-text"><strong>{{ d.name }}</strong><br><span class="small">{{ d.date }}</span> {% if !d.done %}<span class="pill {{ d.tone }}">{{ d.when }}</span>{% endif %}</span>
+          <form method="post" action="/deadlines/{{ d.id }}/delete"><button class="link danger small" title="Remove this date">Remove</button></form>
+        </li>
+        {% endfor %}
+      </ul>
+      <form class="add-date" method="post" action="/grants/{{ g.id }}/deadlines">
+        <select name="kind" aria-label="What is due">
+          {% for k in deadline_kinds %}<option value="{{ k.value }}">{{ k.label }}</option>{% endfor %}
+        </select>
+        <input type="date" name="due" aria-label="Date" required>
+        <input type="text" name="label" placeholder="Label (optional)" aria-label="Label">
+        <button class="quiet">Add date</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Money</h2>
+      <form method="post" action="/grants/{{ g.id }}/edit" class="fields">
+        <label>We're asking for <input type="text" name="ask" value="{{ ask }}" inputmode="decimal" placeholder="$50,000"></label>
+        <label>Awarded <input type="text" name="award" value="{{ award }}" inputmode="decimal"></label>
+        <label>Largest award <input type="text" name="ceiling" value="{{ ceiling }}" inputmode="decimal"></label>
+        <label>Smallest award <input type="text" name="floor" value="{{ floor }}" inputmode="decimal"></label>
+        <label>Award starts <input type="date" name="period_start" value="{{ period_start }}"></label>
+        <label>Award ends <input type="date" name="period_end" value="{{ period_end }}"></label>
+        <button class="quiet">Save</button>
+      </form>
+      {% if g.kind.is_public() %}<p class="small muted">For a federal award, Kindling adds the closeout date, 120 days after the end, when you save the end date.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Details</h2>
+      <form method="post" action="/grants/{{ g.id }}/edit" class="fields">
+        <label>Name <input type="text" name="title" value="{{ g.title }}" required></label>
+        <label>Funder <input type="text" name="funder" value="{{ g.funder }}"></label>
+        <label>Kind
+          <select name="kind">
+            {% for k in kinds %}<option value="{{ k.value }}"{% if k.selected %} selected{% endif %}>{{ k.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Number <input type="text" name="number" value="{{ g.number }}"></label>
+        <label>Web page <input type="url" name="url" value="{{ g.url }}" placeholder="https://"></label>
+        <button class="quiet">Save</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>History</h2>
+      <ul class="history">
+        {% for e in events %}<li><span class="small muted">{{ e.at }}</span><br>{{ e.what }}</li>{% endfor %}
+      </ul>
+    </section>
+
+    <details class="panel danger-zone" id="delete">
+      <summary>Delete this grant</summary>
+      <form method="post" action="/grants/{{ g.id }}/delete">
+        <label class="check"><input type="checkbox" name="confirm" value="yes"> Yes, delete it with its dates, checklist and notes</label>
+        <button class="danger">Delete</button>
+      </form>
+      <p class="small muted">To keep it on record instead, move it to Passed or Declined.</p>
+    </details>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>Profile</h1>
+  <p class="muted">Who you are to funders. Find searches from it, and it stays on this computer.</p>
+</div>
+<form method="post" action="/profile" class="grid side">
+  <div>
+    <section class="panel fields">
+      <h2>The organization</h2>
+      <label>Name <input type="text" name="name" value="{{ p.name }}" placeholder="Riverbend Youth Arts"></label>
+      <label>Mission <span class="muted small">(two or three sentences)</span>
+        <textarea name="mission" rows="4">{{ p.mission }}</textarea>
+      </label>
+      <div class="row">
+        <label class="grow">Kind of organization
+          <select name="org_type">
+            {% for o in org_types %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>State
+          <select name="state">
+            {% for o in states %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Yearly budget <input type="text" name="budget" value="{{ budget }}" inputmode="decimal" placeholder="$480,000"></label>
+        <label>EIN <input type="text" name="ein" value="{{ p.ein }}" placeholder="12-3456789"></label>
+      </div>
+      <label>Fiscal sponsor <span class="muted small">(if you apply through one)</span> <input type="text" name="fiscal_sponsor" value="{{ p.fiscal_sponsor }}"></label>
+    </section>
+
+    <section class="panel fields">
+      <h2>What to search for</h2>
+      <label>Keywords, one a line <span class="muted small">(each becomes a quick search on Find)</span>
+        <textarea name="keywords" rows="5" placeholder="arts education&#10;after-school programs&#10;rural youth">{{ p.keywords }}</textarea>
+      </label>
+      <fieldset>
+        <legend>Grants.gov categories to start from</legend>
+        <div class="checks">
+          {% for c in categories %}<label class="check"><input type="checkbox" name="category" value="{{ c.value }}"{% if c.checked %} checked{% endif %}> {{ c.label }}</label>{% endfor %}
+        </div>
+      </fieldset>
+    </section>
+  </div>
+
+  <aside>
+    <section class="panel fields">
+      <h2>For federal money</h2>
+      <p class="note {{ sam_tone }}">{{ sam_note }}</p>
+      <label>UEI <span class="muted small">(from SAM.gov)</span> <input type="text" name="uei" value="{{ p.uei }}" maxlength="12"></label>
+      <label>SAM.gov registration runs out <input type="date" name="sam_expires" value="{{ sam_expires }}"></label>
+      <p class="small muted">Registering at SAM.gov is free. Anyone charging for it isn't the government.</p>
+    </section>
+
+    <section class="panel" id="documents">
+      <h2>Ready to send</h2>
+      <p class="small muted">Funders ask for these again and again. Tick the ones you have current copies of.</p>
+      <div class="checks one">
+        {% for d in documents %}<label class="check"><input type="checkbox" name="document" value="{{ d.value }}"{% if d.checked %} checked{% endif %}> {{ d.label }}</label>{% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <button class="wide">Save the profile</button>
+    </section>
+  </aside>
+</form>
+{% endblock %}

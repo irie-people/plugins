@@ -6,10 +6,11 @@ These rules apply to every agent and every contributor.
 
 - Build from public documentation, the tools' own `--help`, and public
   open-source code whose licence allows it.
-- In the same change, record every source that shapes the code in
-  [PROVENANCE.md](PROVENANCE.md): the date, the URL and what it was used
-  for. Third-party code also gets its origin and licence listed there, and
-  in its plugin's THIRD_PARTY.md.
+- In the same change, record every source that shapes the code: the date,
+  the URL and what it was used for. Record it in
+  [PROVENANCE.md](PROVENANCE.md), or in the plugin's own sources file,
+  which PROVENANCE.md names. Third-party code also gets its origin and
+  licence listed, in its plugin's THIRD_PARTY.md.
 - Never open, search or copy from private codebases or private notes. If a
   local guard blocks something, stop and say what you needed. Don't work
   around it.

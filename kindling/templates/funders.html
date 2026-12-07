@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>Find grants</h1>
+  <nav class="subtabs" aria-label="Where to look">
+    <a href="/find">Federal (Grants.gov)</a>
+    <a href="/find/funders" class="on" aria-current="page">Open source and tech</a>
+    <a href="/find/elsewhere">Elsewhere</a>
+  </nav>
+</div>
+<p class="muted">Funds for open-source software and public-interest technology. No search API covers them, so Kindling keeps this list, with the date each was checked. Confirm on the funder's own page before you apply.</p>
+<p class="chips">
+  <a class="chip{% if tag == "" %} on{% endif %}" href="/find/funders">All</a>
+  {% for t in tags %}<a class="chip{% if t.label == tag %} on{% endif %}" href="{{ t.href }}">{{ t.label }}</a>{% endfor %}
+</p>
+<div class="grid cards">
+  {% for f in funders %}
+  <section class="panel funder">
+    <div class="row-between">
+      <h2><a href="{{ f.url }}" rel="noreferrer" target="_blank">{{ f.name }} ↗</a></h2>
+      <span class="pill {% if f.open %}go{% else %}plain{% endif %}">{{ f.status }}</span>
+    </div>
+    <p>{{ f.focus }}</p>
+    <dl class="facts">
+      <dt>Who can apply</dt><dd>{{ f.who }}</dd>
+      {% if f.amounts != "" %}<dt>Amounts</dt><dd>{{ f.amounts }}</dd>{% endif %}
+      {% if f.cadence != "" %}<dt>How</dt><dd>{{ f.cadence }}</dd>{% endif %}
+      {% if f.deadline != "" %}<dt>Next deadline</dt><dd>{{ f.deadline }}</dd>{% endif %}
+    </dl>
+    {% if f.notes != "" %}<p class="small">{{ f.notes }}</p>{% endif %}
+    <div class="row-between">
+      <span class="small muted">Checked {{ f.checked }}</span>
+      {% if f.tracked > 0 %}
+      <a class="button quiet small" href="/grants/{{ f.tracked }}">In pipeline</a>
+      {% else %}
+      <form method="post" action="/find/funders/track"><input type="hidden" name="key" value="{{ f.key }}"><button class="small">Track</button></form>
+      {% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

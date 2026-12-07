@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumbs"><a href="/find">← Find</a></p>
+<div class="head">
+  <p class="eyebrow">{{ o.agency }}{% if o.number != "" %} · {{ o.number }}{% endif %}</p>
+  <h1>{{ o.title }}</h1>
+  <p>
+    {% if o.is_forecast() %}<span class="pill plain">Forecast</span>{% else if o.status == "closed" || o.status == "archived" %}<span class="pill nogo">Closed</span>{% else %}<span class="pill go">Posted</span>{% endif %}
+    {% if close != "" %}<span class="pill {{ close_tone }}">{% if o.is_forecast() %}Expected to close{% else %}Closes{% endif %} {{ close }} · {{ close_when }}</span>{% endif %}
+  </p>
+</div>
+
+<div class="grid side">
+  <div>
+    <section class="panel">
+      <h2>What it funds</h2>
+      {% if paragraphs.is_empty() %}<p class="muted">No description came with the listing. The full notice is on Grants.gov.</p>{% endif %}
+      {% for p in paragraphs %}<p class="prose">{{ p }}</p>{% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>Who may apply</h2>
+      <p class="note {{ fit_tone }}">{{ fit }}</p>
+      {% if !eligible.is_empty() %}
+      <ul class="plain-list">
+        {% for e in eligible %}<li{% if e.checked %} class="mine"{% endif %}>{{ e.label }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% for p in eligibility %}<p class="prose">{{ p }}</p>{% endfor %}
+    </section>
+  </div>
+
+  <aside>
+    <section class="panel">
+      {% if tracked > 0 %}
+      <p><a class="button wide" href="/grants/{{ tracked }}">Open in your pipeline</a></p>
+      {% else %}
+      <form method="post" action="/find/track">
+        <input type="hidden" name="id" value="{{ o.id }}">
+        <button class="wide">Track this grant</button>
+      </form>
+      <p class="small muted">It goes into your pipeline as a prospect, with its closing date and a checklist.</p>
+      {% endif %}
+      <p><a href="{{ page_url }}" rel="noreferrer" target="_blank">Full notice and forms on Grants.gov ↗</a></p>
+      {% if o.more_url != "" %}<p><a href="{{ o.more_url }}" rel="noreferrer" target="_blank">{% if o.more_text != "" %}{{ o.more_text }}{% else %}More from the agency{% endif %} ↗</a></p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Key facts</h2>
+      <dl class="facts">
+        {% if close != "" %}<dt>{% if o.is_forecast() %}Expected to close{% else %}Closes{% endif %}</dt><dd>{{ close }}</dd>{% endif %}
+        {% if o.close_note != "" %}<dt>About the deadline</dt><dd>{{ o.close_note }}</dd>{% endif %}
+        {% if posted != "" %}<dt>Posted</dt><dd>{{ posted }}</dd>{% endif %}
+        {% if est_post != "" %}<dt>Expected to post</dt><dd>{{ est_post }}</dd>{% endif %}
+        {% if est_award != "" %}<dt>Expected awards</dt><dd>{{ est_award }}</dd>{% endif %}
+        {% if ceiling != "" %}<dt>Largest award</dt><dd>{{ ceiling }}</dd>{% endif %}
+        {% if floor != "" %}<dt>Smallest award</dt><dd>{{ floor }}</dd>{% endif %}
+        {% if total != "" %}<dt>Total funding</dt><dd>{{ total }}</dd>{% endif %}
+        {% if awards != "" %}<dt>Expected number of awards</dt><dd>{{ awards }}</dd>{% endif %}
+        {% if cost_sharing != "" %}<dt>Cost sharing or match</dt><dd>{{ cost_sharing }}</dd>{% endif %}
+        {% if !o.instruments.is_empty() %}<dt>Type</dt><dd>{{ o.instruments.join(", ") }}</dd>{% endif %}
+        {% if !o.categories.is_empty() %}<dt>Categories</dt><dd>{{ o.categories.join(", ") }}</dd>{% endif %}
+        {% for a in alns %}<dt>Assistance listing</dt><dd>{{ a }}</dd>{% endfor %}
+        {% if o.has_package %}<dt>Application</dt><dd>A package is on Grants.gov, to fill in its Workspace</dd>{% endif %}
+      </dl>
+    </section>
+
+    {% if o.contact != "" || o.contact_email != "" %}
+    <section class="panel">
+      <h2>Program contact</h2>
+      <p>{{ o.contact }}</p>
+      {% if o.contact_email != "" %}<p class="small">{{ o.contact_email }}</p>{% endif %}
+      {% if o.contact_phone != "" %}<p class="small">{{ o.contact_phone }}</p>{% endif %}
+      <p class="small muted">Program officers answer questions before the deadline. Ask about fit and anything the notice leaves unclear.</p>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

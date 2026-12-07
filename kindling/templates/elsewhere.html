@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>Find grants</h1>
+  <nav class="subtabs" aria-label="Where to look">
+    <a href="/find">Federal (Grants.gov)</a>
+    <a href="/find/funders">Open source and tech</a>
+    <a href="/find/elsewhere" class="on" aria-current="page">Elsewhere</a>
+  </nav>
+</div>
+<p class="muted">Beyond federal grants are tens of thousands of foundations, state and local programs and company funds, and no single list covers them. These are the places grant professionals look. When you find one, <a href="/grants/new">add it by hand</a>.</p>
+
+<div class="grid two">
+  <section class="panel">
+    <h2>Foundations</h2>
+    <ul class="plain-list">
+      <li><a href="https://projects.propublica.org/nonprofits/" rel="noreferrer" target="_blank">ProPublica Nonprofit Explorer ↗</a>: any foundation's tax returns, free. A private foundation's 990-PF lists every grant it made, with amounts, and says whether it takes applications at all: about three in four give only to groups they choose.</li>
+      <li><a href="https://candid.org/" rel="noreferrer" target="_blank">Candid ↗</a>: the largest database of funders and their grants. Its Foundation Directory became Candid search in January 2026: a limited free tier, then $1,199 a year and up.</li>
+      <li><a href="https://www.grantmakers.io/" rel="noreferrer" target="_blank">Grantmakers.io ↗</a>: a free search of the grants foundations reported on their 990-PFs.</li>
+      <li><a href="https://www.cof.org/community-foundation-locator" rel="noreferrer" target="_blank">Community foundations ↗</a>: nearly every region has one, and they fund locally.</li>
+      <li>Funders' own websites: read their guidelines and the grants they list, then ask the program officer if they take calls.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>State and local</h2>
+    {% if state == "CA" %}<p><a href="https://www.grants.ca.gov/" rel="noreferrer" target="_blank">The California Grants Portal ↗</a> lists every state grant in one place.</p>{% endif %}
+    <ul class="plain-list">
+      <li>Your state's grants portal or its agencies' pages: education, health, arts councils, humanities councils, economic development. Many pass federal money on.</li>
+      <li>Your city's and county's community development, arts and youth programs.</li>
+      <li>Your state's association of nonprofits, which often lists local funders and opportunities.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Federal, beyond the search</h2>
+    <ul class="plain-list">
+      <li><a href="https://sam.gov/content/assistance-listings" rel="noreferrer" target="_blank">SAM.gov Assistance Listings ↗</a>: every federal program, with who it funds and how much, even between rounds.</li>
+      <li><a href="https://www.usaspending.gov/" rel="noreferrer" target="_blank">USAspending.gov ↗</a>: who won a program's awards before, and for how much. It shows whether groups like yours win.</li>
+      <li>Agencies' forecasts and program pages, and their email lists: rounds repeat, often on the same calendar each year.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Companies</h2>
+    <ul class="plain-list">
+      <li>Corporate foundations and giving programs of companies where you work, especially banks, utilities and large local employers.</li>
+      <li>Employee matching and volunteer grants: a supporter's employer may match their gift.</li>
+      <li>In-kind gifts: software, equipment and services, often easier than cash.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

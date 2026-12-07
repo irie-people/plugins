@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>{% if org != "" %}{{ org }}{% else %}Welcome to Kindling{% endif %}</h1>
+  <p class="muted">Find grants that fit, and see each one through.</p>
+</div>
+
+{% if setup_needed %}
+<section class="panel start">
+  <h2>Start here</h2>
+  <ol class="steps">
+    <li><a href="/profile">Fill in your profile</a>: what kind of organization you are, where, and what you do. Find uses it to search.</li>
+    <li><a href="/find">Find grants</a> on Grants.gov, or in <a href="/find/funders">the list of funders for open source and tech</a>.</li>
+    <li>Track the ones that might fit. Each gets its dates, a checklist for every stage, and a go/no-go score.</li>
+  </ol>
+</section>
+{% endif %}
+
+<div class="grid two">
+  <section class="panel">
+    <h2>Coming up</h2>
+    {% if dues.is_empty() %}
+    <p class="muted">Nothing due in the next six weeks. Dates you add to a grant show here, late ones first.</p>
+    {% else %}
+    <ul class="dues">
+      {% for d in dues %}
+      <li>
+        <span class="date">{{ d.date }}</span>
+        <span class="pill {{ d.tone }}">{{ d.when }}</span>
+        <a href="/grants/{{ d.grant_id }}#dates"><strong>{{ d.name }}</strong> · {{ d.title }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="small muted">Put these on your calendar: subscribe to <a href="{{ calendar_url }}">{{ calendar_url }}</a> (Calendar › File › New Calendar Subscription).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Pipeline</h2>
+    {% if open_count == 0 %}
+    <p class="muted">No grants yet. <a href="/find">Find some</a>, or <a href="/grants/new">add one by hand</a>.</p>
+    {% else %}
+    <ul class="counts">
+      {% for s in stages %}
+      <li><a href="/pipeline#{{ s.key }}"><span class="n">{{ s.count }}</span> {{ s.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% if asking != "" %}<p>Asking <strong>{{ asking }}</strong> across the grants not yet decided.</p>{% endif %}
+    {% endif %}
+    {% if awarded != "" %}<p>Won so far: <strong>{{ awarded }}</strong>.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Saved searches</h2>
+    {% if offline %}<p class="notice">Kindling is running offline, so saved searches don't run.</p>{% endif %}
+    {% if searches.is_empty() %}
+    <p class="muted">Save a search on the Find page and Kindling checks it twice a day, marking what's new here.</p>
+    {% else %}
+    <ul class="searches">
+      {% for s in searches %}
+      <li>
+        <a href="/searches/{{ s.id }}"><strong>{{ s.name }}</strong></a>
+        {% if s.new > 0 %}<span class="pill go">{{ s.new }} new</span>{% endif %}
+        <span class="small muted">{{ s.run }}</span>
+        {% if s.problem != "" %}<span class="small warn">{{ s.problem }}</span>{% endif %}
+        <span class="actions">
+          <form method="post" action="/searches/{{ s.id }}/run"><button class="link">Check now</button></form>
+          <form method="post" action="/searches/{{ s.id }}/delete"><button class="link danger">Delete</button></form>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Ready to apply?</h2>
+    <p class="note {{ sam_tone }}">{{ sam_note }}</p>
+    <p>{{ docs_ready }} of {{ docs_total }} documents funders often ask for are ready. <a href="/profile#documents">See which</a>.</p>
+    <p class="small muted">New to grants? <a href="/guide">The guide</a> walks through each stage, from finding to closeout.</p>
+  </section>
+</div>
+{% endblock %}
